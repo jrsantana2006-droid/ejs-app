@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EJS Check">
+<meta name="theme-color" content="#4A4441">
+<title>EJS Manutenções</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.svg">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────
+   TOKENS
+───────────────────────────────────────── */
+:root {
+  --o:    #E8611A;   /* orange */
+  --ol:   #f07540;   /* orange light */
+  --op:   #fef3ec;   /* orange pale */
+  --d:    #4A4441;   /* dark */
+  --d2:   #6e6562;
+  --d3:   #9c9390;
+  --bg:   #EDEBE7;
+  --bg2:  #E4E1DC;
+  --s:    #FFFFFF;
+  --s2:   #F8F6F3;
+  --s3:   #F0EDE9;
+  --br:   #DDD9D4;
+  --tx:   #211E1C;
+  --tx2:  #534F4C;
+  --tx3:  #9C9390;
+  --ok:   #217A4A;
+  --nok:  #C8420E;
+  --rad:  14px;
+  --rad2: 10px;
+  --sh:   0 2px 18px rgba(74,68,65,.10);
+  --sh2:  0 8px 32px rgba(74,68,65,.16);
+}
+
+/* ─────────────────────────────────────────
+   RESET & BASE
+───────────────────────────────────────── */
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--tx);
+  min-height:100vh;
+  min-height:-webkit-fill-available;
+  padding: env(safe-area-inset-top,0) 0 100px;
+  overflow-x:hidden;
+}
+input,textarea,button { font-family:inherit; }
+input[type=file] { display:none; }
+
+/* ─────────────────────────────────────────
+   WATERMARK — LOGO GRANDE NO FUNDO
+───────────────────────────────────────── */
+.wm {
+  position:fixed;
+  top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  width:min(85vw, 420px);
+  aspect-ratio:1;
+  pointer-events:none;
+  z-index:0;
+  opacity:.055;
+}
+
+/* ─────────────────────────────────────────
+   SCREENS
+───────────────────────────────────────── */
+.screen { display:none; position:relative; z-index:1; }
+.screen.active { display:block; }
+
+/* ─────────────────────────────────────────
+   HOME SCREEN
+───────────────────────────────────────── */
+.home {
+  min-height:100vh;
+  min-height:-webkit-fill-available;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:40px 24px 120px;
+  text-align:center;
+  position:relative; z-index:1;
+}
+.home-logo {
+  width:120px; height:130px;
+  filter:drop-shadow(0 8px 24px rgba(232,97,26,.35));
+  margin-bottom:28px;
+  animation:popIn .6s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn { from{transform:scale(.6);opacity:0} to{transform:scale(1);opacity:1} }
+.home-title {
+  font-size:28px; font-weight:800; letter-spacing:-.5px;
+  color:var(--d); margin-bottom:6px;
+  animation:fadeUp .5s .1s ease both;
+}
+.home-sub {
+  font-size:14px; color:var(--tx3); margin-bottom:40px;
+  animation:fadeUp .5s .2s ease both;
+}
+@keyframes fadeUp { from{transform:translateY(10px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+.home-actions { width:100%; max-width:340px; animation:fadeUp .5s .3s ease both; }
+.btn-hero {
+  display:flex; align-items:center; gap:14px;
+  width:100%; padding:18px 20px;
+  background:var(--o); color:white;
+  border:none; border-radius:var(--rad);
+  font-size:16px; font-weight:700;
+  cursor:pointer; margin-bottom:12px;
+  box-shadow:0 6px 24px rgba(232,97,26,.4);
+  transition:all .2s;
+  text-align:left;
+}
+.btn-hero:hover { transform:translateY(-2px); box-shadow:0 10px 32px rgba(232,97,26,.5); }
+.btn-hero:active { transform:scale(.98); }
+.btn-hero-icon { width:44px; height:44px; background:rgba(255,255,255,.2); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.btn-hero-text h3 { font-size:16px; font-weight:700; }
+.btn-hero-text p  { font-size:12px; opacity:.75; margin-top:1px; }
+.btn-hero.secondary { background:var(--s); color:var(--d); box-shadow:var(--sh); }
+.btn-hero.secondary:hover { box-shadow:var(--sh2); }
+
+.saved-list { width:100%; max-width:340px; margin-top:8px; animation:fadeUp .5s .4s ease both; }
+.saved-item {
+  display:flex; align-items:center;
+  background:var(--s); border-radius:var(--rad2);
+  border:1.5px solid var(--br);
+  padding:14px 16px; margin-bottom:8px;
+  cursor:pointer; transition:all .15s;
+  box-shadow:var(--sh);
+}
+.saved-item:hover { border-color:var(--o); transform:translateX(3px); }
+.saved-item-icon { font-size:22px; margin-right:12px; }
+.saved-item-info { flex:1; text-align:left; }
+.saved-item-info strong { font-size:14px; font-weight:700; display:block; }
+.saved-item-info span   { font-size:11px; color:var(--tx3); }
+.saved-item-del { background:none; border:none; font-size:18px; color:var(--tx3); cursor:pointer; padding:4px; border-radius:6px; transition:color .15s; }
+.saved-item-del:hover { color:var(--nok); }
+.saved-empty { font-size:13px; color:var(--tx3); padding:16px 0; }
+
+/* ─────────────────────────────────────────
+   FORM SCREEN
+───────────────────────────────────────── */
+.form-screen { padding:0 0 100px; }
+
+/* TOP BAR */
+.topbar {
+  position:sticky; top:0; z-index:50;
+  background:var(--d);
+  padding: calc(env(safe-area-inset-top,0) + 10px) 16px 10px;
+  display:flex; align-items:center; gap:12px;
+  box-shadow:0 2px 16px rgba(0,0,0,.2);
+}
+.topbar-back {
+  width:38px; height:38px; border-radius:10px;
+  background:rgba(255,255,255,.12); border:none; color:white;
+  font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:background .15s; flex-shrink:0;
+}
+.topbar-back:hover { background:rgba(255,255,255,.2); }
+.topbar-logo { width:32px; height:35px; flex-shrink:0; }
+.topbar-info { flex:1; }
+.topbar-info h2 { font-size:14px; font-weight:700; color:white; }
+.topbar-info p  { font-size:10px; color:var(--ol); margin-top:1px; }
+.topbar-save {
+  width:38px; height:38px; border-radius:10px;
+  background:var(--o); border:none; color:white;
+  font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 10px rgba(232,97,26,.5); transition:all .15s; flex-shrink:0;
+}
+.topbar-save:hover { transform:scale(1.05); }
+
+/* PROGRESS BAR */
+.progress-wrap { background:var(--bg2); height:4px; position:sticky; top:58px; z-index:49; }
+.progress-bar  { height:100%; background:var(--o); transition:width .4s ease; border-radius:0 2px 2px 0; }
+
+/* CONTENT */
+.content { padding:14px 14px 0; }
+
+/* CARDS */
+.card {
+  background:var(--s);
+  border-radius:var(--rad);
+  border:1px solid var(--br);
+  margin-bottom:14px;
+  box-shadow:var(--sh);
+  overflow:hidden;
+  position:relative;
+}
+/* watermark per card */
+.card::after {
+  content:'';
+  position:absolute; bottom:8px; right:10px;
+  width:48px; height:52px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect x='96' y='60' width='320' height='320' rx='58' fill='%23E8611A'/%3E%3Crect x='152' y='128' width='96' height='160' rx='24' fill='white'/%3E%3Crect x='272' y='128' width='74' height='240' rx='24' fill='white'/%3E%3Ctext x='60' y='490' font-family='Arial Black' font-weight='900' font-size='148' fill='%234A4441'%3EEJS%3C/text%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-size:contain;
+  opacity:.06; pointer-events:none; z-index:0;
+}
+.card-hdr {
+  display:flex; align-items:center; gap:10px;
+  padding:12px 16px;
+  font-size:11px; font-weight:800; letter-spacing:2px; text-transform:uppercase;
+  color:white;
+}
+.card-hdr .hdr-icon { font-size:16px; }
+.ch-d  { background:linear-gradient(135deg,#4A4441,#5c5552); }
+.ch-o  { background:linear-gradient(135deg,#E8611A,#f07540); }
+.ch-g  { background:linear-gradient(135deg,#1e6b3c,#2a8a50); }
+.ch-r  { background:linear-gradient(135deg,#8b1a1a,#aa2424); }
+.ch-p  { background:linear-gradient(135deg,#3d1a7a,#5229a0); }
+.ch-sg { background:linear-gradient(135deg,#1a1a2e,#2d2d4e); }
+.card-body { padding:14px 16px; position:relative; z-index:1; }
+
+/* FIELDS */
+.fg { margin-bottom:12px; }
+.fl {
+  font-size:10px; font-weight:700; text-transform:uppercase;
+  letter-spacing:1.2px; color:var(--tx3); margin-bottom:4px;
+}
+.fi {
+  width:100%; border:1.5px solid var(--br); border-radius:10px;
+  padding:11px 13px; font-size:15px; color:var(--tx);
+  background:var(--s2); outline:none; transition:all .2s; appearance:none;
+}
+.fi:focus { border-color:var(--o); background:white; box-shadow:0 0 0 3px rgba(232,97,26,.12); }
+.fi::placeholder { color:var(--tx3); }
+.fi-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.divider { height:1px; background:var(--br); margin:14px 0; }
+
+/* EQUIP BLOCKS */
+.eq-block {
+  border:1.5px solid var(--br); border-radius:var(--rad2);
+  margin-bottom:12px; overflow:hidden;
+  background:var(--s2);
+  transition:box-shadow .2s;
+}
+.eq-block:focus-within { box-shadow:0 0 0 3px rgba(232,97,26,.15); }
+.eq-hdr {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 14px;
+  border-bottom:1.5px solid var(--br);
+}
+.eq-hdr-d { background:linear-gradient(135deg,rgba(74,68,65,.09),rgba(74,68,65,.02)); }
+.eq-hdr-o { background:linear-gradient(135deg,rgba(232,97,26,.10),rgba(232,97,26,.02)); }
+.eq-title { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:700; color:var(--d); }
+.eq-badge {
+  width:28px; height:28px; border-radius:50%;
+  font-size:13px; font-weight:800; color:white;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.eq-badge-d { background:var(--d); }
+.eq-badge-o { background:var(--o); }
+.eq-rm {
+  width:32px; height:32px; border-radius:8px; border:none;
+  background:rgba(200,66,14,.08); color:var(--d3);
+  font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all .15s;
+}
+.eq-rm:hover { background:rgba(200,66,14,.15); color:var(--nok); }
+.eq-body { padding:12px 14px; }
+
+/* CHECK ROWS */
+.ck-row {
+  display:flex; align-items:flex-start; gap:10px;
+  padding:10px 0; border-bottom:1px solid var(--br);
+}
+.ck-row:last-of-type { border-bottom:none; }
+.ck-label {
+  flex:1; font-size:13px; line-height:1.5;
+  color:var(--tx); padding-top:5px;
+}
+.ck-opts { display:flex; gap:4px; flex-shrink:0; }
+.ck-btn {
+  width:42px; height:36px; border-radius:8px;
+  border:1.5px solid var(--br);
+  font-size:10px; font-weight:800; letter-spacing:.3px;
+  cursor:pointer; background:var(--s); color:var(--tx3);
+  transition:all .15s;
+}
+.ck-btn:hover { transform:scale(1.06); }
+.ck-btn.ok.on  { background:var(--ok);  border-color:var(--ok);  color:white; box-shadow:0 3px 10px rgba(33,122,74,.35); }
+.ck-btn.nok.on { background:var(--nok); border-color:var(--nok); color:white; box-shadow:0 3px 10px rgba(200,66,14,.35); }
+.ck-btn.na.on  { background:var(--d2);  border-color:var(--d2);  color:white; }
+
+/* MEASUREMENTS */
+.ms-wrap { margin-top:12px; }
+.ms-lbl {
+  font-size:10px; font-weight:700; text-transform:uppercase;
+  letter-spacing:1px; color:white; border-radius:5px;
+  padding:4px 10px; display:inline-flex; align-items:center; gap:5px;
+  margin-bottom:8px;
+}
+.ms-lbl-d { background:var(--d); }
+.ms-lbl-o { background:var(--o); }
+.ms-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:10px; }
+.ms-row { display:flex; align-items:center; gap:6px; }
+.ms-tag {
+  font-family:'DM Mono',monospace; font-size:11px; font-weight:600;
+  border-radius:6px; padding:5px 8px; min-width:38px; text-align:center;
+  flex-shrink:0; border:1px solid;
+}
+.ms-tag-d { color:var(--d);  background:rgba(74,68,65,.08);   border-color:rgba(74,68,65,.18); }
+.ms-tag-o { color:var(--o);  background:var(--op);             border-color:rgba(232,97,26,.2); }
+.ms-inp {
+  flex:1; min-width:0;
+  border:1.5px solid var(--br); border-radius:8px;
+  padding:7px 8px; font-family:'DM Mono',monospace; font-size:14px;
+  color:var(--tx); background:white; outline:none; transition:border-color .2s;
+}
+.ms-inp:focus { border-color:var(--o); }
+.ms-unit { font-size:10px; color:var(--tx3); font-family:'DM Mono',monospace; flex-shrink:0; width:14px; }
+
+/* ADD EQUIP BTN */
+.add-eq-btn {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; padding:13px; border:2px dashed var(--br); border-radius:var(--rad2);
+  background:transparent; color:var(--tx3); font-size:13px; font-weight:700;
+  cursor:pointer; transition:all .2s; margin-top:4px;
+}
+.add-eq-btn:hover { border-color:var(--o); color:var(--o); background:var(--op); }
+.add-eq-btn-d:hover { border-color:var(--d); color:var(--d); background:rgba(74,68,65,.05); }
+
+/* PHOTOS */
+.ph-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+.ph-cell {
+  aspect-ratio:1; border-radius:10px;
+  border:2px dashed var(--br); overflow:hidden;
+  position:relative; cursor:pointer;
+  background:var(--s2); display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  transition:border-color .2s;
+}
+.ph-cell:hover { border-color:var(--o); }
+.ph-cell img { width:100%; height:100%; object-fit:cover; }
+.ph-cell-ico { font-size:24px; color:var(--tx3); }
+.ph-cell-lbl { font-size:10px; color:var(--tx3); margin-top:3px; }
+.ph-rm {
+  position:absolute; top:4px; right:4px;
+  width:22px; height:22px; border-radius:50%;
+  background:rgba(0,0,0,.65); color:white; border:none;
+  font-size:12px; cursor:pointer;
+  display:none; align-items:center; justify-content:center;
+}
+.ph-cell:hover .ph-rm { display:flex; }
+.ph-cap-wrap { margin-top:8px; }
+.ph-add-btn {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; padding:13px; border:2px dashed var(--br); border-radius:var(--rad2);
+  background:transparent; color:var(--tx3); font-size:13px; font-weight:700;
+  cursor:pointer; transition:all .2s;
+}
+.ph-add-btn:hover { border-color:var(--g); color:#1e6b3c; background:rgba(30,107,60,.05); }
+
+/* SIGNATURE */
+.sig-wrap {
+  border:2px solid var(--br); border-radius:var(--rad2);
+  background:white; margin-bottom:10px;
+  position:relative; touch-action:none;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.04);
+}
+.sig-cv { display:block; width:100%; height:150px; border-radius:var(--rad2); }
+.sig-ph {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  font-size:13px; color:var(--tx3); pointer-events:none;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+}
+.sig-ph span { font-size:28px; }
+
+/* OBS */
+.obs-ta {
+  width:100%; min-height:90px; border:1.5px solid var(--br); border-radius:10px;
+  padding:12px 13px; font-size:14px; color:var(--tx);
+  background:var(--s2); outline:none; resize:vertical;
+  transition:all .2s; line-height:1.5;
+}
+.obs-ta:focus { border-color:var(--o); background:white; box-shadow:0 0 0 3px rgba(232,97,26,.1); }
+
+/* UTILS */
+.btn-sm {
+  padding:8px 14px; border-radius:8px; font-size:12px; font-weight:700;
+  border:1.5px solid var(--br); background:var(--s2); color:var(--tx2);
+  cursor:pointer; transition:all .15s; display:inline-flex; align-items:center; gap:6px;
+}
+.btn-sm:hover { border-color:var(--o); color:var(--o); }
+.btn-sm.danger:hover { border-color:var(--nok); color:var(--nok); }
+.tag-ok  { display:inline-block; background:#e6f5ee; color:var(--ok);  padding:2px 8px; border-radius:20px; font-size:11px; font-weight:700; }
+.tag-nok { display:inline-block; background:#fde8e1; color:var(--nok); padding:2px 8px; border-radius:20px; font-size:11px; font-weight:700; }
+.tag-na  { display:inline-block; background:#ebebeb; color:var(--d2);  padding:2px 8px; border-radius:20px; font-size:11px; font-weight:700; }
+
+/* ─────────────────────────────────────────
+   ACTION BAR
+───────────────────────────────────────── */
+.action-bar {
+  position:fixed; bottom:0; left:0; right:0;
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--br);
+  padding:10px 14px calc(env(safe-area-inset-bottom,0) + 10px);
+  display:flex; gap:10px; z-index:100;
+  box-shadow:0 -4px 20px rgba(0,0,0,.08);
+}
+.ab-btn {
+  flex:1; padding:14px 10px; border:none; border-radius:var(--rad2);
+  font-size:13px; font-weight:700; color:white;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px;
+  transition:all .2s;
+}
+.ab-btn:hover  { transform:translateY(-2px); }
+.ab-btn:active { transform:scale(.97); }
+.ab-o { background:linear-gradient(135deg,var(--o),var(--ol)); box-shadow:0 4px 16px rgba(232,97,26,.4); }
+.ab-d { background:linear-gradient(135deg,var(--d),#5c5552); box-shadow:0 4px 16px rgba(74,68,65,.35); }
+.ab-g { background:linear-gradient(135deg,#1e6b3c,#2a8a50); box-shadow:0 4px 16px rgba(30,107,60,.4); }
+
+/* ─────────────────────────────────────────
+   MODAL
+───────────────────────────────────────── */
+.modal-bg {
+  display:none; position:fixed; inset:0;
+  background:rgba(20,18,16,.6); backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  z-index:200; align-items:flex-end; justify-content:center;
+  padding:0;
+}
+.modal-bg.open { display:flex; }
+.modal {
+  background:var(--s); width:100%; max-width:480px;
+  border-radius:24px 24px 0 0;
+  padding:0 0 calc(env(safe-area-inset-bottom,0) + 24px);
+  box-shadow:0 -8px 40px rgba(0,0,0,.2);
+  animation:slideModal .3s cubic-bezier(.34,1.15,.64,1) both;
+  max-height:92vh; overflow-y:auto;
+}
+@keyframes slideModal { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.modal-handle { width:40px; height:4px; background:var(--br); border-radius:2px; margin:14px auto 0; }
+.modal-head { padding:18px 22px 14px; }
+.modal-head h3 { font-size:20px; font-weight:800; color:var(--d); }
+.modal-head p  { font-size:13px; color:var(--tx3); margin-top:3px; }
+.modal-body { padding:0 22px 20px; }
+.modal-actions { padding:0 22px; display:flex; gap:10px; }
+.modal-cancel { flex:1; padding:14px; border-radius:12px; border:1.5px solid var(--br); background:var(--s2); color:var(--tx2); font-size:14px; font-weight:700; cursor:pointer; }
+.modal-confirm { flex:2; padding:14px; border-radius:12px; border:none; background:linear-gradient(135deg,var(--d),#5c5552); color:white; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 4px 16px rgba(74,68,65,.3); }
+
+/* ─────────────────────────────────────────
+   TOAST
+───────────────────────────────────────── */
+.toast {
+  position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(10px);
+  background:var(--d); color:white; padding:12px 22px; border-radius:30px;
+  font-size:13px; font-weight:600;
+  z-index:999; opacity:0; transition:all .3s ease;
+  white-space:nowrap; pointer-events:none;
+  box-shadow:0 4px 20px rgba(0,0,0,.2);
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ─────────────────────────────────────────
+   PRINT
+───────────────────────────────────────── */
+@media print {
+  .topbar,.progress-wrap,.action-bar,.add-eq-btn,.ph-add-btn,.btn-sm,.eq-rm,
+  .modal-bg,.wm,.home { display:none!important; }
+  body { padding:0; background:white; }
+  .screen.active { display:block!important; }
+  .card { box-shadow:none; border:1px solid #ddd; page-break-inside:avoid; }
+  .content { padding:10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     GLOBAL WATERMARK
+════════════════════════════════════════ -->
+<svg class="wm" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect x="96" y="60" width="320" height="320" rx="58" fill="#E8611A"/>
+  <rect x="152" y="128" width="96" height="160" rx="24" fill="white"/>
+  <rect x="272" y="128" width="74" height="240" rx="24" fill="white"/>
+  <text x="60" y="490" font-family="Arial Black,sans-serif" font-weight="900" font-size="148" fill="#4A4441">EJS</text>
+</svg>
+
+<!-- ════════════════════════════════════════
+     HOME SCREEN
+════════════════════════════════════════ -->
+<div class="screen active" id="screen-home">
+  <div class="home">
+    <svg class="home-logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <rect width="512" height="512" rx="112" fill="#4A4441"/>
+      <rect x="96" y="60" width="320" height="320" rx="58" fill="#E8611A"/>
+      <rect x="152" y="128" width="96" height="160" rx="24" fill="white"/>
+      <rect x="272" y="128" width="74" height="240" rx="24" fill="white"/>
+      <text x="60" y="490" font-family="Arial Black,sans-serif" font-weight="900" font-size="148" fill="white">EJS</text>
+    </svg>
+    <h1 class="home-title">EJS Manutenções</h1>
+    <p class="home-sub">Montagens, Instalações Elétricas e Hidráulicas</p>
+
+    <div class="home-actions">
+      <button class="btn-hero" onclick="newChecklist()">
+        <div class="btn-hero-icon">📋</div>
+        <div class="btn-hero-text">
+          <h3>Novo Checklist</h3>
+          <p>Iniciar manutenção mensal</p>
+        </div>
+      </button>
+    </div>
+
+    <div class="saved-list">
+      <div id="saved-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     FORM SCREEN
+════════════════════════════════════════ -->
+<div class="screen" id="screen-form">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <button class="topbar-back" onclick="goHome()">‹</button>
+    <svg class="topbar-logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <rect x="96" y="60" width="320" height="320" rx="58" fill="#E8611A"/>
+      <rect x="152" y="128" width="96" height="160" rx="24" fill="white"/>
+      <rect x="272" y="128" width="74" height="240" rx="24" fill="white"/>
+      <text x="60" y="490" font-family="Arial Black,sans-serif" font-weight="900" font-size="148" fill="white">EJS</text>
+    </svg>
+    <div class="topbar-info">
+      <h2>Checklist Mensal</h2>
+      <p id="topbar-local">Novo checklist</p>
+    </div>
+    <button class="topbar-save" onclick="saveChecklist()" title="Salvar">💾</button>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+
+  <div class="content">
+
+    <!-- IDENTIFICAÇÃO -->
+    <div class="card">
+      <div class="card-hdr ch-d"><span class="hdr-icon">📋</span> Identificação</div>
+      <div class="card-body">
+        <div class="fg"><div class="fl">Empreendimento / Local</div><input class="fi" id="f-local" type="text" placeholder="Nome do empreendimento" oninput="onLocalChange(this.value)"></div>
+        <div class="fi-row">
+          <div class="fg"><div class="fl">Data</div><input class="fi" id="f-data" type="date"></div>
+          <div class="fg"><div class="fl">Hora</div><input class="fi" id="f-hora" type="time"></div>
+        </div>
+        <div class="divider"></div>
+        <div class="fi-row">
+          <div class="fg"><div class="fl">Responsável do Local</div><input class="fi" id="f-resp" type="text" placeholder="Nome"></div>
+          <div class="fg"><div class="fl">Técnico EJS</div><input class="fi" id="f-tec" type="text" placeholder="Nome do técnico"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRESSURIZAÇÃO -->
+    <div class="card">
+      <div class="card-hdr ch-d"><span class="hdr-icon">🔵</span> Pressurização de Escadas</div>
+      <div class="card-body">
+        <div id="esc-list"></div>
+        <button class="add-eq-btn add-eq-btn-d" onclick="addEq('esc')">
+          ＋ Adicionar Motor de Pressurização
+        </button>
+      </div>
+    </div>
+
+    <!-- EXAUSTORES -->
+    <div class="card">
+      <div class="card-hdr ch-o"><span class="hdr-icon">🟠</span> Exaustores</div>
+      <div class="card-body">
+        <div id="exh-list"></div>
+        <button class="add-eq-btn" onclick="addEq('exh')">
+          ＋ Adicionar Exaustor
+        </button>
+      </div>
+    </div>
+
+    <!-- INCÊNDIO -->
+    <div class="card">
+      <div class="card-hdr ch-r"><span class="hdr-icon">🚨</span> Detecção e Alarme de Incêndio</div>
+      <div class="card-body" id="inc-body"></div>
+    </div>
+
+    <!-- FOTOS -->
+    <div class="card">
+      <div class="card-hdr ch-g"><span class="hdr-icon">📷</span> Fotos da Manutenção</div>
+      <div class="card-body">
+        <p style="font-size:12px;color:var(--tx3);margin-bottom:12px">Registre fotos antes, durante e após a manutenção.</p>
+        <div id="ph-grid" class="ph-grid"></div>
+        <button class="ph-add-btn" onclick="addPhoto()">📷 Adicionar Foto</button>
+        <input type="file" id="ph-input" accept="image/*" capture="environment" onchange="onPhotoFile(event)">
+        <div id="ph-caps"></div>
+      </div>
+    </div>
+
+    <!-- OBSERVAÇÕES -->
+    <div class="card">
+      <div class="card-hdr ch-p"><span class="hdr-icon">📝</span> Observações</div>
+      <div class="card-body">
+        <textarea class="obs-ta" id="f-obs" placeholder="Descreva anomalias, pendências ou observações identificadas durante a manutenção..."></textarea>
+      </div>
+    </div>
+
+    <!-- ASSINATURAS -->
+    <div class="card">
+      <div class="card-hdr ch-sg"><span class="hdr-icon">✍️</span> Assinaturas</div>
+      <div class="card-body">
+        <div style="margin-bottom:16px">
+          <div class="fl" style="margin-bottom:8px">Responsável do Local</div>
+          <div class="sig-wrap">
+            <canvas class="sig-cv" id="sig-resp" width="800" height="200"></canvas>
+            <div class="sig-ph" id="sig-resp-ph"><span>✍️</span>Assine aqui</div>
+          </div>
+          <button class="btn-sm" onclick="clearSig('resp')">🗑 Limpar</button>
+        </div>
+        <div class="divider"></div>
+        <div>
+          <div class="fl" style="margin-bottom:8px">Técnico EJS Montagens</div>
+          <div class="sig-wrap">
+            <canvas class="sig-cv" id="sig-tec" width="800" height="200"></canvas>
+            <div class="sig-ph" id="sig-tec-ph"><span>✍️</span>Assine aqui</div>
+          </div>
+          <button class="btn-sm" onclick="clearSig('tec')">🗑 Limpar</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- ACTION BAR -->
+  <div class="action-bar">
+    <button class="ab-btn ab-d" onclick="saveChecklist()">💾 Salvar</button>
+    <button class="ab-btn ab-g" onclick="openEmailModal()">📧 Enviar</button>
+    <button class="ab-btn ab-o" onclick="window.print()">🖨 Imprimir</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     EMAIL MODAL
+════════════════════════════════════════ -->
+<div class="modal-bg" id="modal-email">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <h3>📧 Enviar Relatório</h3>
+      <p>Envie o checklist por e-mail para o cliente</p>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><div class="fl">E-mail do Cliente</div><input class="fi" id="m-dest" type="email" placeholder="cliente@email.com"></div>
+      <div class="fg"><div class="fl">Assunto</div><input class="fi" id="m-sub" type="text"></div>
+      <div class="fg" style="margin-bottom:20px"><div class="fl">Mensagem adicional</div><textarea class="obs-ta" id="m-msg" style="min-height:70px" placeholder="Mensagem opcional para o cliente..."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal('modal-email')">Cancelar</button>
+      <button class="modal-confirm" onclick="sendEmail()">Enviar por E-mail →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ── CHECKS TEMPLATES ── */
+const C_ESC = [
+  "Inspeção visual: correias, rolamentos, polias, anomalias, danos, filtros TAE, proteção do motor, ruídos e vibrações anormais",
+  "Limpeza e reaperto dos componentes de proteção, conexões dos quadros elétricos e fiação",
+  "Estado dos filtros de ar e da lubrificação de Mancais do Ventilador e Motor"
+];
+const C_EXH = [
+  "Inspeção visual: correias, rolamentos, polias, anomalias, danos, filtros TAE, proteção do motor, ruídos e vibrações anormais",
+  "Limpeza e reaperto dos componentes de proteção, conexões dos quadros elétricos e fiação",
+  "Estado da lubrificação de Mancais do Exaustor e Motor"
+];
+const C_INC = [
+  "Inspeção visual do sistema (detectores, acionadores, sirenes, central de controle, carga de baterias, sinalizações e iluminações de aviso)",
+  "Execução de testes de acionamento por amostragem dos detectores, acionadores e sirenes e da pressurização de escadas pela central e comando remoto"
+];
+
+/* ── STATE ── */
+let state = { esc:[], exh:[], inc:{}, photos:[], currentId: null };
+let eqId = 0;
+let photoId = 0;
+let pendingPh = null;
+const sigs = {};
+
+C_INC.forEach((_,i) => state.inc[i] = null);
+
+/* ── SCREENS ── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() {
+  showScreen('home');
+  renderSavedList();
+}
+
+function newChecklist() {
+  state = { esc:[], exh:[], inc:{}, photos:[], currentId: Date.now().toString() };
+  eqId = 0; photoId = 0; pendingPh = null;
+  C_INC.forEach((_,i) => state.inc[i] = null);
+  const now = new Date();
+  document.getElementById('f-local').value = '';
+  document.getElementById('f-data').value  = now.toISOString().split('T')[0];
+  document.getElementById('f-hora').value  = now.toTimeString().slice(0,5);
+  document.getElementById('f-resp').value  = '';
+  document.getElementById('f-tec').value   = '';
+  document.getElementById('f-obs').value   = '';
+  document.getElementById('esc-list').innerHTML = '';
+  document.getElementById('exh-list').innerHTML = '';
+  document.getElementById('ph-grid').innerHTML  = '';
+  document.getElementById('ph-caps').innerHTML  = '';
+  document.getElementById('topbar-local').textContent = 'Novo checklist';
+  clearSig('resp'); clearSig('tec');
+  renderInc();
+  addEq('esc'); addEq('exh');
+  updateProgress();
+  showScreen('form');
+}
+
+function loadChecklist(id) {
+  const saved = getSaved();
+  const entry = saved.find(s => s.id === id);
+  if (!entry) return;
+  const d = entry.data;
+  state = {
+    esc: d.esc || [], exh: d.exh || [],
+    inc: d.inc || {}, photos: d.photos || [],
+    currentId: id
+  };
+  eqId = Math.max(0, ...state.esc.map(e=>e.id+1), ...state.exh.map(e=>e.id+1), 0) + 1;
+  photoId = Math.max(0, ...state.photos.map(p=>p.id+1), 0) + 1;
+  document.getElementById('f-local').value = d.local || '';
+  document.getElementById('f-data').value  = d.data  || '';
+  document.getElementById('f-hora').value  = d.hora  || '';
+  document.getElementById('f-resp').value  = d.resp  || '';
+  document.getElementById('f-tec').value   = d.tec   || '';
+  document.getElementById('f-obs').value   = d.obs   || '';
+  document.getElementById('topbar-local').textContent = d.local || 'Checklist';
+  renderEqList('esc'); renderEqList('exh');
+  renderInc(); renderPhotos(); updateProgress();
+  showScreen('form');
+}
+
+function onLocalChange(v) {
+  document.getElementById('topbar-local').textContent = v || 'Novo checklist';
+}
+
+/* ── PROGRESS ── */
+function updateProgress() {
+  let total = 0, done = 0;
+  function countEq(list, checks) {
+    list.forEach(eq => {
+      checks.forEach((_,i) => { total++; if (eq.checks[i] !== null) done++; });
+    });
+  }
+  countEq(state.esc, C_ESC);
+  countEq(state.exh, C_EXH);
+  C_INC.forEach((_,i) => { total++; if (state.inc[i] !== null) done++; });
+  const pct = total === 0 ? 0 : Math.round(done/total*100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+/* ── EQUIPMENT ── */
+function addEq(sec) {
+  const id = eqId++;
+  const tpl = sec === 'esc' ? C_ESC : C_EXH;
+  const checks = {}; tpl.forEach((_,i) => checks[i] = null);
+  state[sec].push({ id, name:'', checks, rs:'',rt:'',st:'',r:'',s:'',t:'' });
+  renderEqList(sec);
+}
+
+function removeEq(sec, id) {
+  state[sec] = state[sec].filter(e => e.id !== id);
+  renderEqList(sec);
+  updateProgress();
+}
+
+function renderEqList(sec) {
+  const container = document.getElementById(sec + '-list');
+  container.innerHTML = '';
+  const isEsc = sec === 'esc';
+  const tpl   = isEsc ? C_ESC : C_EXH;
+  const label = isEsc ? 'Motor' : 'Exaustor';
+  const tagC  = isEsc ? 'd' : 'o';
+
+  state[sec].forEach((eq, idx) => {
+    const block = document.createElement('div');
+    block.className = 'eq-block';
+
+    // header
+    const hdr = document.createElement('div');
+    hdr.className = `eq-hdr ${isEsc ? 'eq-hdr-d' : 'eq-hdr-o'}`;
+    hdr.innerHTML = `
+      <div class="eq-title">
+        <div class="eq-badge eq-badge-${tagC}">${idx+1}</div>
+        <span>${label} ${idx+1}</span>
+      </div>
+      <button class="eq-rm" onclick="removeEq('${sec}',${eq.id})">✕</button>`;
+    block.appendChild(hdr);
+
+    // body
+    const body = document.createElement('div');
+    body.className = 'eq-body';
+
+    // name field
+    const nf = document.createElement('div');
+    nf.className = 'fg';
+    nf.innerHTML = `
+      <div class="fl">Identificação do ${label}</div>
+      <input class="fi" placeholder="Ex: Motor ESC-01, Exaustor B3…" value="${escHtml(eq.name)}"
+        oninput="state['${sec}'].find(e=>e.id===${eq.id}).name=this.value">`;
+    body.appendChild(nf);
+
+    // checks
+    tpl.forEach((chk, ci) => {
+      const cur = eq.checks[ci];
+      const row = document.createElement('div');
+      row.className = 'ck-row';
+      row.innerHTML = `
+        <div class="ck-label">${chk}</div>
+        <div class="ck-opts">
+          <button class="ck-btn ok  ${cur==='ok' ?'on':''}" onclick="setEqChk('${sec}',${eq.id},${ci},'ok', this)">OK</button>
+          <button class="ck-btn nok ${cur==='nok'?'on':''}" onclick="setEqChk('${sec}',${eq.id},${ci},'nok',this)">NOK</button>
+          <button class="ck-btn na  ${cur==='na' ?'on':''}" onclick="setEqChk('${sec}',${eq.id},${ci},'na', this)">N/A</button>
+        </div>`;
+      body.appendChild(row);
+    });
+
+    // measurements
+    const ms = document.createElement('div');
+    ms.className = 'ms-wrap';
+    ms.innerHTML = `
+      <div>
+        <div class="ms-lbl ms-lbl-${tagC}">⚡ Tensões</div>
+        <div class="ms-grid">
+          ${['rs','rt','st'].map(k=>`
+            <div class="ms-row">
+              <span class="ms-tag ms-tag-${tagC}">${k.toUpperCase()}=</span>
+              <input class="ms-inp" type="number" inputmode="decimal" placeholder="0" value="${eq[k]}"
+                oninput="setM('${sec}',${eq.id},'${k}',this.value)">
+              <span class="ms-unit">V</span>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="ms-lbl ms-lbl-${tagC}">⚡ Correntes</div>
+        <div class="ms-grid">
+          ${['r','s','t'].map(k=>`
+            <div class="ms-row">
+              <span class="ms-tag ms-tag-${tagC}">${k.toUpperCase()}=</span>
+              <input class="ms-inp" type="number" inputmode="decimal" placeholder="0" value="${eq[k]}"
+                oninput="setM('${sec}',${eq.id},'${k}',this.value)">
+              <span class="ms-unit">A</span>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    body.appendChild(ms);
+    block.appendChild(body);
+    container.appendChild(block);
+  });
+}
+
+function setEqChk(sec, id, ci, val, btn) {
+  const eq = state[sec].find(e => e.id === id); if (!eq) return;
+  eq.checks[ci] = val;
+  btn.closest('.ck-opts').querySelectorAll('.ck-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  updateProgress();
+}
+function setM(sec, id, k, v) {
+  const eq = state[sec].find(e => e.id === id); if (eq) eq[k] = v;
+}
+
+/* ── INCÊNDIO ── */
+function renderInc() {
+  const body = document.getElementById('inc-body'); body.innerHTML = '';
+  C_INC.forEach((chk, ci) => {
+    const cur = state.inc[ci];
+    const row = document.createElement('div'); row.className = 'ck-row';
+    row.innerHTML = `
+      <div class="ck-label">${chk}</div>
+      <div class="ck-opts">
+        <button class="ck-btn ok  ${cur==='ok' ?'on':''}" onclick="setIncChk(${ci},'ok', this)">OK</button>
+        <button class="ck-btn nok ${cur==='nok'?'on':''}" onclick="setIncChk(${ci},'nok',this)">NOK</button>
+        <button class="ck-btn na  ${cur==='na' ?'on':''}" onclick="setIncChk(${ci},'na', this)">N/A</button>
+      </div>`;
+    body.appendChild(row);
+  });
+}
+function setIncChk(ci, val, btn) {
+  state.inc[ci] = val;
+  btn.closest('.ck-opts').querySelectorAll('.ck-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  updateProgress();
+}
+
+/* ── PHOTOS ── */
+function addPhoto() {
+  pendingPh = photoId++;
+  state.photos.push({ id: pendingPh, dataUrl: null, caption: '' });
+  renderPhotos();
+  setTimeout(() => {
+    document.getElementById('ph-input').value = '';
+    document.getElementById('ph-input').click();
+  }, 80);
+}
+
+function renderPhotos() {
+  const grid = document.getElementById('ph-grid');
+  const caps = document.getElementById('ph-caps');
+  grid.innerHTML = '';
+  caps.innerHTML = '';
+  state.photos.forEach(p => {
+    // grid cell
+    const cell = document.createElement('div');
+    cell.className = 'ph-cell';
+    cell.onclick = () => triggerPh(p.id);
+    if (p.dataUrl) {
+      cell.innerHTML = `<img src="${p.dataUrl}" alt="">
+        <button class="ph-rm" onclick="event.stopPropagation();rmPhImg(${p.id})">✕</button>`;
+    } else {
+      cell.innerHTML = `<div class="ph-cell-ico">📷</div><div class="ph-cell-lbl">Foto ${state.photos.indexOf(p)+1}</div>`;
+    }
+    grid.appendChild(cell);
+    // caption
+    const capWrap = document.createElement('div');
+    capWrap.className = 'ph-cap-wrap';
+    capWrap.innerHTML = `
+      <div class="fl" style="margin-bottom:4px">📷 Legenda Foto ${state.photos.indexOf(p)+1}</div>
+      <div style="display:flex;gap:8px;align-items:flex-start">
+        <input class="fi" style="flex:1" placeholder="Descreva esta foto…"
+          value="${escHtml(p.caption)}"
+          oninput="state.photos.find(x=>x.id===${p.id}).caption=this.value">
+        <button class="btn-sm danger" onclick="rmPhoto(${p.id})" style="flex-shrink:0;margin-top:0">🗑</button>
+      </div>`;
+    caps.appendChild(capWrap);
+  });
+}
+function triggerPh(id) { pendingPh=id; document.getElementById('ph-input').value=''; document.getElementById('ph-input').click(); }
+function onPhotoFile(e) {
+  const file = e.target.files[0]; if (!file||pendingPh===null) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const p = state.photos.find(x=>x.id===pendingPh);
+    if (p) { p.dataUrl = ev.target.result; renderPhotos(); }
+    pendingPh = null;
+  };
+  r.readAsDataURL(file);
+}
+function rmPhImg(id) { const p=state.photos.find(x=>x.id===id); if(p){p.dataUrl=null;renderPhotos();} }
+function rmPhoto(id) { state.photos=state.photos.filter(x=>x.id!==id); renderPhotos(); }
+
+/* ── SIGNATURE ── */
+function initSig(id) {
+  const cv  = document.getElementById('sig-' + id);
+  const ctx = cv.getContext('2d');
+  let drawing = false, lx=0, ly=0;
+  sigs[id] = { cv, ctx, empty: true };
+  const ph = () => document.getElementById('sig-'+id+'-ph');
+
+  function pos(e) {
+    const r=cv.getBoundingClientRect(), sx=cv.width/r.width, sy=cv.height/r.height;
+    const s=e.touches?e.touches[0]:e;
+    return [(s.clientX-r.left)*sx,(s.clientY-r.top)*sy];
+  }
+  function start(e) {
+    e.preventDefault(); drawing=true; [lx,ly]=pos(e);
+    ph().style.display='none'; sigs[id].empty=false;
+  }
+  function move(e) {
+    if(!drawing)return; e.preventDefault();
+    const[x,y]=pos(e);
+    ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(x,y);
+    ctx.strokeStyle='#211E1C'; ctx.lineWidth=2.8; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke();
+    [lx,ly]=[x,y];
+  }
+  function end() { drawing=false; }
+  cv.addEventListener('mousedown',start); cv.addEventListener('mousemove',move);
+  cv.addEventListener('mouseup',end); cv.addEventListener('mouseleave',end);
+  cv.addEventListener('touchstart',start,{passive:false});
+  cv.addEventListener('touchmove',move,{passive:false});
+  cv.addEventListener('touchend',end);
+}
+function clearSig(id) {
+  if (!sigs[id]) return;
+  sigs[id].ctx.clearRect(0,0,sigs[id].cv.width,sigs[id].cv.height);
+  sigs[id].empty=true;
+  const ph=document.getElementById('sig-'+id+'-ph');
+  if(ph) ph.style.display='';
+}
+
+/* ── SAVE / LOAD ── */
+function collectFormData() {
+  return {
+    local: document.getElementById('f-local').value,
+    data:  document.getElementById('f-data').value,
+    hora:  document.getElementById('f-hora').value,
+    resp:  document.getElementById('f-resp').value,
+    tec:   document.getElementById('f-tec').value,
+    obs:   document.getElementById('f-obs').value,
+    esc: state.esc,
+    exh: state.exh,
+    inc: state.inc,
+    photos: state.photos.map(p => ({ id:p.id, dataUrl:p.dataUrl, caption:p.caption }))
+  };
+}
+
+function getSaved() {
+  try { return JSON.parse(localStorage.getItem('ejs-checklists') || '[]'); } catch{ return []; }
+}
+function setSaved(list) {
+  try { localStorage.setItem('ejs-checklists', JSON.stringify(list)); } catch(e) {
+    showToast('⚠️ Armazenamento cheio — reduza fotos');
+  }
+}
+
+function saveChecklist() {
+  const d = collectFormData();
+  const saved = getSaved();
+  const idx = saved.findIndex(s => s.id === state.currentId);
+  const entry = { id: state.currentId, label: d.local || 'Sem título', date: d.data, data: d };
+  if (idx > -1) saved[idx] = entry;
+  else saved.unshift(entry);
+  setSaved(saved);
+  showToast('✅ Checklist salvo!');
+}
+
+function deleteSaved(id, e) {
+  e.stopPropagation();
+  const saved = getSaved().filter(s => s.id !== id);
+  setSaved(saved);
+  renderSavedList();
+}
+
+function renderSavedList() {
+  const saved = getSaved();
+  const c = document.getElementById('saved-container');
+  if (saved.length === 0) {
+    c.innerHTML = '<div class="saved-empty">Nenhum checklist salvo ainda</div>';
+    return;
+  }
+  c.innerHTML = saved.map(s => `
+    <div class="saved-item" onclick="loadChecklist('${s.id}')">
+      <div class="saved-item-icon">📋</div>
+      <div class="saved-item-info">
+        <strong>${escHtml(s.label || 'Sem título')}</strong>
+        <span>${s.date ? fmtDate(s.date) : 'Sem data'}</span>
+      </div>
+      <button class="saved-item-del" onclick="deleteSaved('${s.id}',event)" title="Excluir">🗑</button>
+    </div>`).join('');
+}
+
+/* ── EMAIL ── */
+function openEmailModal() {
+  const d = collectFormData();
+  document.getElementById('m-sub').value =
+    `Relatório de Manutenção Mensal – ${d.local||'EJS'} – ${d.data||''}`;
+  openModal('modal-email');
+}
+
+function buildEmailBody() {
+  const d = collectFormData();
+  const sv = v => v==='ok'?'✅ OK':v==='nok'?'❌ NOK':v==='na'?'➖ N/A':'⬜ Não verificado';
+  let b = `CHECKLIST DE MANUTENÇÕES MENSAIS – EJS MONTAGENS\n${'='.repeat(54)}\n\n`;
+  b += `Empreendimento: ${d.local||'-'}\nData: ${d.data||'-'}  |  Hora: ${d.hora||'-'}\nResponsável: ${d.resp||'-'}\nTécnico EJS: ${d.tec||'-'}\n\n`;
+
+  b += `PRESSURIZAÇÃO DE ESCADAS\n${'-'.repeat(44)}\n`;
+  if (!d.esc.length) { b += '(Nenhum motor registrado)\n'; }
+  else d.esc.forEach((eq,i) => {
+    b += `\nMotor ${i+1}${eq.name?` – ${eq.name}`:''}\n`;
+    C_ESC.forEach((c,ci) => b += `  ${sv(eq.checks[ci])} ${c}\n`);
+    b += `  Tensões:  RS=${eq.rs||'-'}V  RT=${eq.rt||'-'}V  ST=${eq.st||'-'}V\n`;
+    b += `  Correntes: R=${eq.r||'-'}A   S=${eq.s||'-'}A   T=${eq.t||'-'}A\n`;
+  });
+
+  b += `\nEXAUSTORES\n${'-'.repeat(44)}\n`;
+  if (!d.exh.length) { b += '(Nenhum exaustor registrado)\n'; }
+  else d.exh.forEach((eq,i) => {
+    b += `\nExaustor ${i+1}${eq.name?` – ${eq.name}`:''}\n`;
+    C_EXH.forEach((c,ci) => b += `  ${sv(eq.checks[ci])} ${c}\n`);
+    b += `  Tensões:  RS=${eq.rs||'-'}V  RT=${eq.rt||'-'}V  ST=${eq.st||'-'}V\n`;
+    b += `  Correntes: R=${eq.r||'-'}A   S=${eq.s||'-'}A   T=${eq.t||'-'}A\n`;
+  });
+
+  b += `\nDETECÇÃO E ALARME DE INCÊNDIO\n${'-'.repeat(44)}\n`;
+  C_INC.forEach((c,ci) => b += `${sv(d.inc[ci])} ${c}\n`);
+
+  b += `\nOBSERVAÇÕES:\n${d.obs||'-'}\n\n`;
+  if (d.photos.length) {
+    b += `FOTOS: ${d.photos.length} foto(s) registrada(s)\n`;
+    d.photos.forEach((p,i) => { if(p.caption) b += `  Foto ${i+1}: ${p.caption}\n`; });
+    b += '\n';
+  }
+  const msg = document.getElementById('m-msg').value;
+  if (msg) b += `MENSAGEM ADICIONAL:\n${msg}\n\n`;
+  b += `---\nEJS Montagens, Instalações Elétricas e Hidráulicas Ltda - ME\n📱 App gerado via EJS Manutenções`;
+  return b;
+}
+
+function sendEmail() {
+  const dest = document.getElementById('m-dest').value.trim();
+  const sub  = document.getElementById('m-sub').value.trim();
+  if (!dest) { showToast('⚠️ Informe o e-mail do destinatário'); return; }
+  window.location.href = `mailto:${encodeURIComponent(dest)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(buildEmailBody())}`;
+  closeModal('modal-email');
+  showToast('✅ Abrindo app de e-mail…');
+}
+
+/* ── MODALS ── */
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+/* ── UTILS ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtDate(s) {
+  if (!s) return '';
+  const [y,m,d] = s.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+/* ── INSTALL PROMPT (Android) ── */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+});
+
+/* ── SERVICE WORKER ── */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+/* ── INIT ── */
+initSig('resp');
+initSig('tec');
+renderSavedList();
+</script>
+</body>
+</html>

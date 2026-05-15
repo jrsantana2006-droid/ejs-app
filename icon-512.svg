@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#4A4441"/>
+  <rect x="96" y="60" width="320" height="320" rx="58" fill="#E8611A"/>
+  <rect x="152" y="128" width="96" height="160" rx="24" fill="white"/>
+  <rect x="272" y="128" width="74" height="240" rx="24" fill="white"/>
+  <text x="60" y="490" font-family="Arial Black,sans-serif" font-weight="900" font-size="148" fill="white">EJS</text>
+</svg>
